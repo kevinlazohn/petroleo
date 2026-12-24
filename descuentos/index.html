@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DESCUENTO TAXIS</title>
+<meta name="claude:search" content="Calculadora para gasolinera que calcula cuánto cobrar a un taxista con descuento por litro en gasolina súper y regular. Se escriben precio, descuento y monto en lempiras, y muestra los litros y el total a poner. Guarda los datos escritos en el navegador.">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f3f1ec; --card:#ffffff; --text:#1c1f1d; --muted:#5d645f; --line:#d6d3ca;
+  --super:#b3261e; --regular:#a8a53b; --result:#eef3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141714; --card:#1d221e; --text:#eef1ee; --muted:#9aa39c; --line:#333a35;
+    --super:#ff8a80; --regular:#7fd3a0; --result:#252c27;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141714; --card:#1d221e; --text:#eef1ee; --muted:#9aa39c; --line:#333a35;
+  --super:#ff8a80; --regular:#7fd3a0; --result:#252c27;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.4}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:4px 0 16px}
+section{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:14px;margin-bottom:16px}
+#super{--c:var(--super)} #regular{--c:var(--regular)}
+h2{margin:0 0 10px;font-size:1.15rem;color:var(--c)}
+label{display:block;font-size:.9rem;color:var(--muted);margin:10px 0 4px}
+input{width:100%;font-size:1.4rem;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-family:inherit}
+input:focus-visible{outline:3px solid var(--c);outline-offset:1px}
+.result{margin-top:14px;background:var(--result);border-radius:8px;padding:12px}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0}
+.row span:first-child{color:var(--muted);font-size:.95rem}
+.row span:last-child{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.total{border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.total span:first-child{color:var(--text);font-weight:600}
+.total span:last-child{font-size:1.9rem;font-weight:700;color:var(--c)}
+</style>
+</head>
+<body>
+<main>
+<h1>DESCUENTO PARA TAXISTAS</h1>
+
+<section id="super">
+  <h2>Súper</h2>
+  <label for="ps">Precio por litro (L)</label>
+  <input id="ps" inputmode="decimal" placeholder="0.00" autocomplete="off">
+  <label for="ds">Descuento por litro (L)</label>
+  <input id="ds" inputmode="decimal" placeholder="0.00" autocomplete="off">
+  <label for="ms">Cuánto en lempiras (L)</label>
+  <input id="ms" inputmode="decimal" placeholder="0.00" autocomplete="off">
+  <div class="result">
+    <div class="row"><span>Precio con descuento</span><span id="ns">—</span></div>
+    <div class="row"><span>Litros</span><span id="ls">—</span></div>
+    <div class="row total"><span>Poner en la bomba</span><span id="ts">—</span></div>
+  </div>
+</section>
+
+<section id="regular">
+  <h2>Regular</h2>
+  <label for="pr">Precio por litro (L)</label>
+  <input id="pr" inputmode="decimal" placeholder="0.00" autocomplete="off">
+  <label for="dr">Descuento por litro (L)</label>
+  <input id="dr" inputmode="decimal" placeholder="0.00" autocomplete="off">
+  <label for="mr">Cuánto en lempiras (L)</label>
+  <input id="mr" inputmode="decimal" placeholder="0.00" autocomplete="off">
+  <div class="result">
+    <div class="row"><span>Precio con descuento</span><span id="nr">—</span></div>
+    <div class="row"><span>Litros</span><span id="lr">—</span></div>
+    <div class="row total"><span>Poner en la bomba</span><span id="tr">—</span></div>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  var KEY="descuento-taxistas-v1";
+  var ids=["ps","ds","ms","pr","dr","mr"];
+  var saved={};
+  try{ saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ saved={}; }
+
+  function num(v){ var n=parseFloat(String(v).replace(",",".")); return isNaN(n)?null:n; }
+  function r2(n){ return Math.round((n+Number.EPSILON)*100)/100; }
+  function fmt(n){ return "L "+n.toFixed(2); }
+
+  function calc(p,d,m,outN,outL,outT){
+    var P=num(document.getElementById(p).value),
+        D=num(document.getElementById(d).value)||0,
+        M=num(document.getElementById(m).value);
+    var net=document.getElementById(outN), lit=document.getElementById(outL), tot=document.getElementById(outT);
+    if(P===null){ net.textContent=lit.textContent=tot.textContent="—"; return; }
+    var N=P-D;
+    net.textContent=fmt(N);
+    if(M===null||N<=0){ lit.textContent=tot.textContent="—"; return; }
+    var L=r2(M/N);
+    lit.textContent=L.toFixed(2)+" L";
+    tot.textContent=fmt(r2(L*P));
+  }
+  function update(){
+    calc("ps","ds","ms","ns","ls","ts");
+    calc("pr","dr","mr","nr","lr","tr");
+  }
+  function save(){
+    var o={};
+    ids.forEach(function(i){ o[i]=document.getElementById(i).value; });
+    try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){}
+  }
+  ids.forEach(function(i){
+    var el=document.getElementById(i);
+    if(saved[i]!==undefined) el.value=saved[i];
+    el.addEventListener("input",function(){ update(); save(); });
+  });
+  update();
+})();
+</script>
+</body>
+</html>
