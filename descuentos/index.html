@@ -40,6 +40,7 @@ input:focus-visible{outline:3px solid var(--c);outline-offset:1px}
 .total{border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
 .total span:first-child{color:var(--text);font-weight:600}
 .total span:last-child{font-size:1.9rem;font-weight:700;color:var(--c)}
+input[readonly]{opacity:.6;cursor:text}
 </style>
 </head>
 <body>
@@ -51,7 +52,7 @@ input:focus-visible{outline:3px solid var(--c);outline-offset:1px}
   <label for="ps">Precio por litro (L)</label>
   <input id="ps" inputmode="decimal" placeholder="0.00" autocomplete="off">
   <label for="ds">Descuento por litro (L)</label>
-  <input id="ds" inputmode="decimal" placeholder="0.00" autocomplete="off">
+  <input id="ds" value="1.32" readonly inputmode="decimal" autocomplete="off">
   <label for="ms">Cuánto en lempiras (L)</label>
   <input id="ms" inputmode="decimal" placeholder="0.00" autocomplete="off">
   <div class="result">
@@ -66,7 +67,7 @@ input:focus-visible{outline:3px solid var(--c);outline-offset:1px}
   <label for="pr">Precio por litro (L)</label>
   <input id="pr" inputmode="decimal" placeholder="0.00" autocomplete="off">
   <label for="dr">Descuento por litro (L)</label>
-  <input id="dr" inputmode="decimal" placeholder="0.00" autocomplete="off">
+  <input id="dr" value="2.11" readonly inputmode="decimal" autocomplete="off">
   <label for="mr">Cuánto en lempiras (L)</label>
   <input id="mr" inputmode="decimal" placeholder="0.00" autocomplete="off">
   <div class="result">
@@ -112,7 +113,7 @@ input:focus-visible{outline:3px solid var(--c);outline-offset:1px}
   }
   ids.forEach(function(i){
     var el=document.getElementById(i);
-    if(saved[i]!==undefined) el.value=saved[i];
+    if(saved[i]!==undefined && !el.readOnly) el.value=saved[i];
     el.addEventListener("input",function(){ update(); save(); });
   });
   update();
